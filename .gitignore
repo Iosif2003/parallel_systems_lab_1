@@ -1,3 +1,4 @@
 starter/readdata
 *.o
 test_small
+tsne

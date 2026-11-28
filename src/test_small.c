@@ -1,10 +1,18 @@
-/* src/test_small.c -- ο γράφος των 4 κόμβων του οδηγού, γραμμένος με το χέρι.
- * Τρίγωνο 0-1-2 και ουρά 2-3, όλα τα βάρη 1 (οδηγός §4).
- * Μεταγλώττιση από τον φάκελο του repo:
- *   gcc -O2 -Wall -o test_small src/test_small.c && ./test_small
+/* src/test_small.c -- έλεγχοι με το χέρι σε μικρά παραδείγματα του οδηγού.
+ *   - ο γράφος των 4 κόμβων (τρίγωνο 0-1-2 και ουρά 2-3, όλα τα βάρη 1, οδηγός §4)
+ *   - ο κόμβος του §6 με βάρη 1.0, 0.8, 0.5, 0.2 και στόχο perplexity 2 (οδηγός §8)
+ * Μεταγλώττιση και τρέξιμο:  make test_small && ./test_small
  */
+#include <math.h>
 #include <stdio.h>
-#include "../starter/data.h"
+#include "tsne.h"
+
+static int fails = 0;
+static void check(const char *what, double got, double want, double tol) {
+  int ok = fabs(got - want) <= tol;
+  if (!ok) fails++;
+  printf("  %-28s %10.5f   (αναμενόμενο %10.5f)  %s\n", what, got, want, ok ? "OK" : "<-- ΛΑΘΟΣ");
+}
 
 int main(void) {
   /* CSC: οι γείτονες του κόμβου j είναι τα row[k], για k από colptr[j] ως colptr[j+1]-1 */
@@ -13,17 +21,59 @@ int main(void) {
   double  val[]    = {1, 1,   1, 1,   1, 1, 1,   1};
   graph_t W = { .n = 4, .nnz = 8, .colptr = colptr, .row = row, .val = val, .label = NULL };
 
-  /* θέσεις (οδηγός §10): το σημείο i είναι το (Y[2*i], Y[2*i+1]) */
-  double Y[] = {0, 0,   1, 0,   0, 1,   2, 2};
-  (void)Y; /* θα το χρησιμοποιήσουμε στο βήμα 3 */
-
+  printf("Βήμα 1: οι γείτονες κάθε κόμβου\n");
   for (int64_t j = 0; j < W.n; j++) {
-    printf("%lld:", (long long)j);
-    /* ΕΣΥ: για k από W.colptr[j] ως W.colptr[j+1]-1, τύπωσε το W.row[k] (με ένα κενό μπροστά) */
-    for(int l = W.colptr[j]; l <= (W.colptr[j+1]-1); l++) {
-        printf("%lld ", W.row[l]);
-      }
+    printf("  %lld:", (long long)j);
+    for (int64_t l = W.colptr[j]; l < W.colptr[j + 1]; l++)
+      printf(" %lld", (long long)W.row[l]);
     printf("\n");
   }
-  return 0;
+
+  /* ---- Βήμα 2α-β: ο πίνακας P στον μικρό γράφο (οδηγός §9) ---- */
+  printf("\nΒήμα 2: P στον γράφο των 4 κόμβων\n");
+  double beta[4], P[8];
+  compute_P(&W, 10.0, beta, P, NULL);
+  const double expect[8] = {0.125, 0.10417, 0.125, 0.10417, 0.10417, 0.10417, 0.16667, 0.16667};
+  double sum = 0;
+  for (int64_t i = 0; i < W.n; i++)
+    for (int64_t k = W.colptr[i]; k < W.colptr[i + 1]; k++) {
+      char what[64];
+      snprintf(what, sizeof what, "P[%lld]  (i=%lld, j=%lld)", (long long)k, (long long)i, (long long)W.row[k]);
+      check(what, P[k], expect[k], 1e-5);
+      sum += P[k];
+    }
+  check("άθροισμα P", sum, 1.0, 1e-12);
+  for (int i = 0; i < 4; i++) check("beta (ομοιόμορφη -> 0)", beta[i], 0.0, 0.0);
+
+  /* ---- Βήμα 2γ: διχοτόμηση στον κόμβο του §6, στόχος perplexity 2 (οδηγός §8) ---- */
+  printf("\nΒήμα 2γ: διχοτόμηση, βάρη 1.0 0.8 0.5 0.2, στόχος perplexity 2\n");
+  double w4[4] = {1.0, 0.8, 0.5, 0.2}, p4[4];
+  int it;
+  double b = row_probs(w4, 4, 2.0, p4, &it);
+  check("beta*", b, 4.6318, 1e-3);
+  const double pexp[4] = {0.716, 0.255, 0.029, 0.000};
+  double H = 0;
+  for (int t = 0; t < 4; t++) {
+    char what[32];
+    snprintf(what, sizeof what, "p[%d]", t);
+    check(what, p4[t], pexp[t], 1e-3);
+    if (p4[t] > 0) H -= p4[t] * log(p4[t]);
+  }
+  check("perplexity e^H", exp(H), 2.0, 1e-4);
+  printf("  βήματα διχοτόμησης: %d\n", it);
+
+  /* ---- Βήμα 3: έλξη στον μικρό γράφο, σημεία (0,0) (1,0) (0,1) (2,2) (οδηγός §10-11) ---- */
+  printf("\nΒήμα 3: F_attr στον γράφο των 4 κόμβων\n");
+  double Y[8] = {0, 0,   1, 0,   0, 1,   2, 2};
+  double Fa[8];
+  compute_attr(&W, P, Y, Fa);
+  const double faexp[8] = {-0.0625, -0.0521,   0.0972, -0.0347,   -0.0903, 0.0590,   0.0556, 0.0278};
+  for (int t = 0; t < 8; t++) {
+    char what[32];
+    snprintf(what, sizeof what, "F_attr[%d].%c", t / 2, t % 2 ? 'y' : 'x');
+    check(what, Fa[t], faexp[t], 1e-4);
+  }
+
+  printf("\n%s (%d λάθη)\n", fails ? "ΑΠΕΤΥΧΕ" : "ΟΛΑ ΣΩΣΤΑ", fails);
+  return fails != 0;
 }
