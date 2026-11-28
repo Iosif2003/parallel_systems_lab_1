@@ -114,6 +114,18 @@ int main(void) {
     snprintf(what, sizeof what, "φύλλο %d: N (σημείο %d)", leafof[pt], pt);
     check(what, T.cnt[qt_cell(2, 0, 0) + leafof[pt]], 1, 0);
   }
+
+  /* ---- Βήμα 6: Barnes-Hut με theta = 0: κανένα κελί δεν γίνεται δεκτό, όλα ανοίγουν
+   *      ως τα φύλλα, άρα πρέπει να βγει ΑΚΡΙΒΩΣ η απευθείας (Fr, Z από το βήμα 4) ---- */
+  printf("\nΒήμα 6: Barnes-Hut με theta = 0 (πρέπει = απευθείας)\n");
+  double Fb[8];
+  double Zb = compute_rep_bh(&T, 0.0, Fb, NULL);
+  check("Z", Zb, Z, 1e-12);
+  for (int t = 0; t < 8; t++) {
+    char what[32];
+    snprintf(what, sizeof what, "F_rep[%d].%c", t / 2, t % 2 ? 'y' : 'x');
+    check(what, Fb[t], Fr[t], 1e-12);
+  }
   qt_free(&T);
 
   printf("\n%s (%d λάθη)\n", fails ? "ΑΠΕΤΥΧΕ" : "ΟΛΑ ΣΩΣΤΑ", fails);

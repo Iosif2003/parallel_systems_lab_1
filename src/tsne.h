@@ -55,4 +55,8 @@ void qt_build(qtree_t *T, int64_t n, const double *Y, int L);  /* φάση «con
 void qt_centers(qtree_t *T);                                    /* φάση «centers of mass» */
 void qt_free(qtree_t *T);
 
+/* ---- Βήμα 6: η άπωση με Barnes-Hut. Γράφει Frep (2*n, ήδη /Z), επιστρέφει το Z.
+ *      visits (μπορεί NULL): σύνολο μη-άδειων κελιών που επισκέφτηκαν όλα τα σημεία ---- */
+double compute_rep_bh(const qtree_t *T, double theta, double *Frep, int64_t *visits);
+
 #endif

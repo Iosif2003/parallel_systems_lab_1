@@ -1,6 +1,7 @@
 /* src/main.c -- διαβάζει έναν γράφο, τρέχει τις φάσεις και τις ελέγχει με το <graph>-ref.mat.
- * Χρήση: ./tsne data/k49_norm_10NN [-L depth] [--direct]
+ * Χρήση: ./tsne data/k49_norm_10NN [-L depth] [-t theta] [--direct]
  *   -L depth: βάθος του quadtree (φύλλα 2^L x 2^L)· αν λείπει, διαλέγεται από το n
+ *   -t theta: γωνία ανοίγματος του Barnes-Hut· αν λείπει, από το <graph>-Y0.mat (0.5)
  *   --direct: τρέχει και την άπωση απευθείας, O(n^2) (μόνο για μικρούς γράφους, π.χ. k49)
  */
 #include "tsne.h"
@@ -34,14 +35,17 @@ static double rel_err(const double *x, const double *ref, int64_t len) {
 int main(int argc, char **argv) {
   const char *base = NULL;
   int direct = 0, L = 0;
+  double theta = -1;   /* -1 = πάρε το theta από το <graph>-Y0.mat (0.5) */
   for (int a = 1; a < argc; a++) {
     if (!strcmp(argv[a], "--direct")) direct = 1;
     else if (!strcmp(argv[a], "-L") && a + 1 < argc) L = atoi(argv[++a]);
+    else if (!strcmp(argv[a], "-t") && a + 1 < argc) theta = atof(argv[++a]);
     else if (!base) base = argv[a];
     else base = NULL, a = argc;  /* περίσσιο όρισμα: τύπωσε τη χρήση */
   }
   if (!base || L < 0 || L > QT_MAXDEPTH) {
-    fprintf(stderr, "usage: %s data/<graph> [-L depth (1..%d)] [--direct]\n", argv[0], QT_MAXDEPTH);
+    fprintf(stderr, "usage: %s data/<graph> [-L depth (1..%d)] [-t theta] [--direct]\n", argv[0],
+            QT_MAXDEPTH);
     return 1;
   }
 
@@ -122,20 +126,34 @@ int main(int argc, char **argv) {
   printf("[cm]    %.4f s | root N = %lld | levels with wrong total = %d | root center err = %.1e\n",
          tC, (long long)T.cnt[0], bad_levels, fmax(fabs(T.cm[0] - mx), fabs(T.cm[1] - my)));
 
+  /* ---- Φάση 5: η διαδρομή Barnes-Hut (F_rep και Z) ---- */
+  if (theta < 0) theta = S.theta;
+  double *Frep = malloc(2 * n * sizeof *Frep);
+  int64_t visits;
+  t0 = now();
+  double Z = compute_rep_bh(&T, theta, Frep, &visits);
+  double tW = now() - t0;
+  printf("[walk]  %.4f s | theta = %g | Frep rel err = %.2e | Z = %.10g, rel err = %.2e | "
+         "%.1f cells per point\n", tW, theta, rel_err(Frep, R.Frep, 2 * n), Z,
+         fabs(Z - R.Z) / R.Z, (double)visits / n);
+
   /* ---- Άπωση απευθείας, O(n^2): μόνο με --direct (στον k49 θέλει λίγα δευτερόλεπτα,
-   *      στο Amazon θα ήθελε πολλά λεπτά) ---- */
+   *      στο Amazon θα ήθελε πολλά λεπτά). Τη συγκρίνουμε και με το Barnes-Hut. ---- */
   if (direct) {
-    double *Frep = malloc(2 * n * sizeof *Frep);
+    double *Fd = malloc(2 * n * sizeof *Fd);
     t0 = now();
-    double Z = compute_rep_direct(n, S.Y0, Frep);
+    double Zd = compute_rep_direct(n, S.Y0, Fd);
     double tD = now() - t0;
     printf("[direct] %.4f s | Frep rel err = %.2e | Z = %.10g, rel err = %.2e\n",
-           tD, rel_err(Frep, R.Frep, 2 * n), Z, fabs(Z - R.Z) / R.Z);
-    free(Frep);
+           tD, rel_err(Fd, R.Frep, 2 * n), Zd, fabs(Zd - R.Z) / R.Z);
+    printf("         Barnes-Hut vs direct: Frep rel err = %.2e, Z rel err = %.2e, "
+           "Barnes-Hut is %.1fx faster (tree + cm + walk)\n",
+           rel_err(Frep, Fd, 2 * n), fabs(Z - Zd) / Zd, tD / (tT + tC + tW));
+    free(Fd);
   }
 
   qt_free(&T);
-  free(beta); free(P); free(Fattr);
+  free(beta); free(P); free(Fattr); free(Frep);
   free_graph(&W); free(S.Y0); free(R.beta); free(R.Fattr); free(R.Frep);
   return 0;
 }
