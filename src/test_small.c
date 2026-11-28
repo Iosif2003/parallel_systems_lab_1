@@ -74,6 +74,18 @@ int main(void) {
     check(what, Fa[t], faexp[t], 1e-4);
   }
 
+  /* ---- Βήμα 4: άπωση απευθείας στα ίδια 4 σημεία (οδηγός §12) ---- */
+  printf("\nΒήμα 4: F_rep και Z απευθείας, στα 4 σημεία\n");
+  double Fr[8];
+  double Z = compute_rep_direct(4, Y, Fr);
+  check("Z", Z, 3.5556, 1e-4);
+  const double frexp[8] = {-0.0773, -0.0773,   0.0938, -0.0469,   -0.0469, 0.0938,   0.0304, 0.0304};
+  for (int t = 0; t < 8; t++) {
+    char what[32];
+    snprintf(what, sizeof what, "F_rep[%d].%c", t / 2, t % 2 ? 'y' : 'x');
+    check(what, Fr[t], frexp[t], 1e-4);
+  }
+
   printf("\n%s (%d λάθη)\n", fails ? "ΑΠΕΤΥΧΕ" : "ΟΛΑ ΣΩΣΤΑ", fails);
   return fails != 0;
 }

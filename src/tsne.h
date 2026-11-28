@@ -25,4 +25,7 @@ void compute_P(const graph_t *W, double u, double *beta, double *P, pstats_t *st
 /* ---- Βήμα 3 (φάση 2): η έλξη, F_attr (2*n) από P και Y ---- */
 void compute_attr(const graph_t *W, const double *P, const double *Y, double *Fattr);
 
+/* ---- Βήμα 4: η άπωση απευθείας, O(n^2). Γράφει Frep (2*n, ήδη /Z), επιστρέφει το Z ---- */
+double compute_rep_direct(int64_t n, const double *Y, double *Frep);
+
 #endif

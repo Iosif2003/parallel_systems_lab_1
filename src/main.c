@@ -1,10 +1,12 @@
 /* src/main.c -- διαβάζει έναν γράφο, τρέχει τις φάσεις και τις ελέγχει με το <graph>-ref.mat.
- * Χρήση: ./tsne data/k49_norm_10NN
+ * Χρήση: ./tsne data/k49_norm_10NN [--direct]
+ *   --direct: τρέχει και την άπωση απευθείας, O(n^2) (μόνο για μικρούς γράφους, π.χ. k49)
  */
 #include "tsne.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 /* Ρολόι τοίχου σε δευτερόλεπτα (για τον χρόνο κάθε φάσης). */
@@ -29,8 +31,12 @@ static double rel_err(const double *x, const double *ref, int64_t len) {
 }
 
 int main(int argc, char **argv) {
-  if (argc != 2) { fprintf(stderr, "usage: %s data/<graph>\n", argv[0]); return 1; }
+  if (argc < 2 || argc > 3 || (argc == 3 && strcmp(argv[2], "--direct"))) {
+    fprintf(stderr, "usage: %s data/<graph> [--direct]\n", argv[0]);
+    return 1;
+  }
   const char *base = argv[1];
+  int direct = (argc == 3);
 
   graph_t W; state_t S; ref_t R;
   if (read_graph(base, &W) || read_state(base, &S) || read_ref(base, &R)) return 1;
@@ -76,6 +82,18 @@ int main(int argc, char **argv) {
   for (int64_t i = 0; i < n; i++) { sx += Fattr[2 * i]; sy += Fattr[2 * i + 1]; }
   printf("[attr]  %.4f s | rel err = %.2e | max abs err = %.2e | sum = (%.1e, %.1e)\n",
          tA, rel_err(Fattr, R.Fattr, 2 * n), max_abs_diff(Fattr, R.Fattr, 2 * n), sx, sy);
+
+  /* ---- Άπωση απευθείας, O(n^2): μόνο με --direct (στον k49 θέλει λίγα δευτερόλεπτα,
+   *      στο Amazon θα ήθελε πολλά λεπτά) ---- */
+  if (direct) {
+    double *Frep = malloc(2 * n * sizeof *Frep);
+    t0 = now();
+    double Z = compute_rep_direct(n, S.Y0, Frep);
+    double tD = now() - t0;
+    printf("[direct] %.4f s | Frep rel err = %.2e | Z = %.10g, rel err = %.2e\n",
+           tD, rel_err(Frep, R.Frep, 2 * n), Z, fabs(Z - R.Z) / R.Z);
+    free(Frep);
+  }
 
   free(beta); free(P); free(Fattr);
   free_graph(&W); free(S.Y0); free(R.beta); free(R.Fattr); free(R.Frep);
