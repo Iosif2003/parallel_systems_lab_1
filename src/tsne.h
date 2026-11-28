@@ -59,4 +59,9 @@ void qt_free(qtree_t *T);
  *      visits (μπορεί NULL): σύνολο μη-άδειων κελιών που επισκέφτηκαν όλα τα σημεία ---- */
 double compute_rep_bh(const qtree_t *T, double theta, double *Frep, int64_t *visits);
 
+/* ---- Βήμα 7: αποθήκευση beta, Fattr, Frep, Z σε .mat (ίδια μορφή με το -ref.mat).
+ *      Επιστρέφει 0 αν γράφτηκε ΚΑΙ ξαναδιαβάστηκε ίδιο ---- */
+int save_results(const char *path, int64_t n, const double *beta, const double *Fattr,
+                 const double *Frep, double Z);
+
 #endif

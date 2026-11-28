@@ -1,0 +1,10 @@
+coPapersDBLP [seq, 1 thread(s)]: n = 540486, nnz = 30491458, u = 10, theta = 0.5, L = 9, reps = 5
+[P]     0.6379 s | sum P - 1 = -2.00e-12 | max|beta - ref| = 0.00e+00 | uniform mismatch = 0
+        bisection: 0 nodes, 0.0 steps on average, max 0, 0 hit the cap
+[attr]  0.0271 s | rel err = 3.92e-15 | max abs err = 2.22e-21 | sum = (-1.0e-17, 4.7e-18)
+[tree]  0.0032 s | 512 x 512 leaves | occupied 134743 (51.4%), 4.0 points per occupied leaf, max 195
+[cm]    0.0014 s | root N = 540486 | levels with wrong total = 0 | root center err = 1.9e-15
+[walk]  1.1029 s | Frep rel err = 5.58e-03 | Z = 3.736075065e+10, rel err = 3.63e-03 | 615.5 cells per point
+[grad]  rel err = 2.22e-03 | total time (P + attr + tree + cm + walk) = 1.7725 s
+[save]  results/coPapersDBLP.mat (written and read back OK)
+csv,coPapersDBLP,seq,1,540486,30491458,9,0.5,5,0.637891,0.027140,0.003229,0.001408,1.102856,1.772524,0.000000
