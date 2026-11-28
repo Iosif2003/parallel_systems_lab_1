@@ -28,4 +28,31 @@ void compute_attr(const graph_t *W, const double *P, const double *Y, double *Fa
 /* ---- Βήμα 4: η άπωση απευθείας, O(n^2). Γράφει Frep (2*n, ήδη /Z), επιστρέφει το Z ---- */
 double compute_rep_direct(int64_t n, const double *Y, double *Frep);
 
+/* ---- Βήμα 5: quadtree σταθερού βάθους L (φύλλα = πλέγμα 2^L x 2^L) ---- */
+#define QT_MAXDEPTH 11   /* 4^11 ≈ 4 εκατ. φύλλα· πιο βαθύ θέλει πολλή μνήμη για τα άδεια κελιά */
+
+typedef struct {
+  int     L;            /* βάθος */
+  int64_t n;            /* πλήθος σημείων */
+  double  x0, y0, side; /* το τετράγωνο-ρίζα: [x0, x0 + side] x [y0, y0 + side] */
+  int64_t ncells;       /* κελιά σε όλα τα επίπεδα: 1 + 4 + 16 + ... + 4^L */
+  int64_t *cnt;         /* N_cell: πόσα σημεία έχει κάθε κελί */
+  double  *cm;          /* κέντρο μάζας κάθε κελιού: (cm[2c], cm[2c+1]) */
+  int64_t *start;       /* φύλλο f: τα σημεία του είναι στις θέσεις start[f] .. start[f+1]-1 */
+  int64_t *perm;        /* perm[s] = ποιο σημείο κάθεται στη θέση s */
+  double  *Ys;          /* οι συντεταγμένες με τη σειρά των θέσεων s: (Ys[2s], Ys[2s+1]) */
+} qtree_t;
+
+/* Ο αριθμός του κελιού (l, a, b) στους πίνακες cnt/cm: πρώτα όλα τα κελιά του επιπέδου 0,
+ * μετά του 1, κ.ο.κ. Το επίπεδο l ξεκινάει στο 1 + 4 + ... + 4^(l-1) = (4^l - 1) / 3,
+ * και μέσα του τα κελιά είναι γραμμή-γραμμή: a + b * 2^l. */
+static inline int64_t qt_cell(int l, int64_t a, int64_t b) {
+  return ((((int64_t)1 << (2 * l)) - 1) / 3) + a + (b << l);
+}
+
+int  qt_default_depth(int64_t n);
+void qt_build(qtree_t *T, int64_t n, const double *Y, int L);  /* φάση «construction» */
+void qt_centers(qtree_t *T);                                    /* φάση «centers of mass» */
+void qt_free(qtree_t *T);
+
 #endif

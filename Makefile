@@ -7,7 +7,7 @@ CFLAGS  = -O2 -Wall
 MATIO_CFLAGS := $(shell pkg-config --cflags matio 2>/dev/null)
 MATIO_LIBS   := $(shell pkg-config --libs matio 2>/dev/null || echo -lmatio)
 
-CORE = src/p.c src/attr.c src/rep_direct.c
+CORE = src/p.c src/attr.c src/rep_direct.c src/quadtree.c
 HDRS = src/tsne.h starter/data.h
 
 all: tsne test_small

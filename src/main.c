@@ -1,5 +1,6 @@
 /* src/main.c -- διαβάζει έναν γράφο, τρέχει τις φάσεις και τις ελέγχει με το <graph>-ref.mat.
- * Χρήση: ./tsne data/k49_norm_10NN [--direct]
+ * Χρήση: ./tsne data/k49_norm_10NN [-L depth] [--direct]
+ *   -L depth: βάθος του quadtree (φύλλα 2^L x 2^L)· αν λείπει, διαλέγεται από το n
  *   --direct: τρέχει και την άπωση απευθείας, O(n^2) (μόνο για μικρούς γράφους, π.χ. k49)
  */
 #include "tsne.h"
@@ -31,12 +32,18 @@ static double rel_err(const double *x, const double *ref, int64_t len) {
 }
 
 int main(int argc, char **argv) {
-  if (argc < 2 || argc > 3 || (argc == 3 && strcmp(argv[2], "--direct"))) {
-    fprintf(stderr, "usage: %s data/<graph> [--direct]\n", argv[0]);
+  const char *base = NULL;
+  int direct = 0, L = 0;
+  for (int a = 1; a < argc; a++) {
+    if (!strcmp(argv[a], "--direct")) direct = 1;
+    else if (!strcmp(argv[a], "-L") && a + 1 < argc) L = atoi(argv[++a]);
+    else if (!base) base = argv[a];
+    else base = NULL, a = argc;  /* περίσσιο όρισμα: τύπωσε τη χρήση */
+  }
+  if (!base || L < 0 || L > QT_MAXDEPTH) {
+    fprintf(stderr, "usage: %s data/<graph> [-L depth (1..%d)] [--direct]\n", argv[0], QT_MAXDEPTH);
     return 1;
   }
-  const char *base = argv[1];
-  int direct = (argc == 3);
 
   graph_t W; state_t S; ref_t R;
   if (read_graph(base, &W) || read_state(base, &S) || read_ref(base, &R)) return 1;
@@ -83,6 +90,38 @@ int main(int argc, char **argv) {
   printf("[attr]  %.4f s | rel err = %.2e | max abs err = %.2e | sum = (%.1e, %.1e)\n",
          tA, rel_err(Fattr, R.Fattr, 2 * n), max_abs_diff(Fattr, R.Fattr, 2 * n), sx, sy);
 
+  /* ---- Φάσεις 3-4: quadtree (κατασκευή) και κέντρα μάζας ---- */
+  if (L == 0) L = qt_default_depth(n);
+  qtree_t T;
+  t0 = now();
+  qt_build(&T, n, S.Y0, L);
+  double tT = now() - t0;
+  t0 = now();
+  qt_centers(&T);
+  double tC = now() - t0;
+
+  int64_t G = (int64_t)1 << L, occupied = 0, maxleaf = 0;   /* πόσο γεμάτα είναι τα φύλλα */
+  for (int64_t f = 0; f < G * G; f++) {
+    int64_t c = T.cnt[qt_cell(L, 0, 0) + f];
+    if (c > 0) occupied++;
+    if (c > maxleaf) maxleaf = c;
+  }
+  int bad_levels = 0;                 /* έλεγχος: σε ΚΑΘΕ επίπεδο τα N αθροίζουν σε n */
+  for (int l = 0; l <= L; l++) {
+    int64_t sum = 0, g = (int64_t)1 << l;
+    for (int64_t c = 0; c < g * g; c++) sum += T.cnt[qt_cell(l, 0, 0) + c];
+    bad_levels += (sum != n);
+  }
+  double mx = 0, my = 0;              /* έλεγχος: κέντρο της ρίζας = μέσος όρος όλων των σημείων */
+  for (int64_t i = 0; i < n; i++) { mx += S.Y0[2 * i]; my += S.Y0[2 * i + 1]; }
+  mx /= n; my /= n;
+  printf("[tree]  %.4f s | L = %d (%lld x %lld leaves) | occupied %lld (%.1f%%), "
+         "%.1f points per occupied leaf, max %lld\n",
+         tT, L, (long long)G, (long long)G, (long long)occupied, 100.0 * occupied / (G * G),
+         (double)n / occupied, (long long)maxleaf);
+  printf("[cm]    %.4f s | root N = %lld | levels with wrong total = %d | root center err = %.1e\n",
+         tC, (long long)T.cnt[0], bad_levels, fmax(fabs(T.cm[0] - mx), fabs(T.cm[1] - my)));
+
   /* ---- Άπωση απευθείας, O(n^2): μόνο με --direct (στον k49 θέλει λίγα δευτερόλεπτα,
    *      στο Amazon θα ήθελε πολλά λεπτά) ---- */
   if (direct) {
@@ -95,6 +134,7 @@ int main(int argc, char **argv) {
     free(Frep);
   }
 
+  qt_free(&T);
   free(beta); free(P); free(Fattr);
   free_graph(&W); free(S.Y0); free(R.beta); free(R.Fattr); free(R.Frep);
   return 0;

@@ -86,6 +86,36 @@ int main(void) {
     check(what, Fr[t], frexp[t], 1e-4);
   }
 
+  /* ---- Βήμα 5: quadtree βάθους 2 στα ίδια 4 σημεία ----
+   * Τετράγωνο-ρίζα [0,2] x [0,2]. Επίπεδο 1: κελιά πλευράς 1, ένα σημείο στο καθένα.
+   * Επίπεδο 2 (φύλλα 4x4, πλευρά 0.5): (0,0) στο φύλλο 0, (1,0) στο 2, (0,1) στο 8, (2,2) στο 15. */
+  printf("\nΒήμα 5: quadtree με L = 2 στα 4 σημεία\n");
+  qtree_t T;
+  qt_build(&T, 4, Y, 2);
+  qt_centers(&T);
+  check("ρίζα: N", T.cnt[0], 4, 0);
+  check("ρίζα: κέντρο x", T.cm[0], 0.75, 1e-12);
+  check("ρίζα: κέντρο y", T.cm[1], 0.75, 1e-12);
+  for (int b = 0; b < 2; b++)
+    for (int a = 0; a < 2; a++) {
+      int64_t c = qt_cell(1, a, b);
+      int pt = a + 2 * b;   /* σε αυτά τα 4 σημεία, το κελί (a,b) του επιπέδου 1 έχει το σημείο a+2b */
+      char what[48];
+      snprintf(what, sizeof what, "επίπεδο 1 (%d,%d): N", a, b);
+      check(what, T.cnt[c], 1, 0);
+      snprintf(what, sizeof what, "επίπεδο 1 (%d,%d): κέντρο x", a, b);
+      check(what, T.cm[2 * c], Y[2 * pt], 1e-12);
+      snprintf(what, sizeof what, "επίπεδο 1 (%d,%d): κέντρο y", a, b);
+      check(what, T.cm[2 * c + 1], Y[2 * pt + 1], 1e-12);
+    }
+  const int leafof[4] = {0, 2, 8, 15};
+  for (int pt = 0; pt < 4; pt++) {
+    char what[48];
+    snprintf(what, sizeof what, "φύλλο %d: N (σημείο %d)", leafof[pt], pt);
+    check(what, T.cnt[qt_cell(2, 0, 0) + leafof[pt]], 1, 0);
+  }
+  qt_free(&T);
+
   printf("\n%s (%d λάθη)\n", fails ? "ΑΠΕΤΥΧΕ" : "ΟΛΑ ΣΩΣΤΑ", fails);
   return fails != 0;
 }
