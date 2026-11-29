@@ -1,10 +1,10 @@
 com-Amazon [seq, 1 thread(s)]: n = 334863, nnz = 1851744, u = 10, theta = 0.5, L = 8, reps = 5
-[P]     0.0472 s | sum P - 1 = -6.56e-13 | max|beta - ref| = 0.00e+00 | uniform mismatch = 0
+[P]     0.0489 s | sum P - 1 = -6.56e-13 | max|beta - ref| = 0.00e+00 | uniform mismatch = 0
         bisection: 0 nodes, 0.0 steps on average, max 0, 0 hit the cap
 [attr]  0.0025 s | rel err = 1.94e-15 | max abs err = 1.43e-21 | sum = (-3.3e-20, 1.1e-19)
-[tree]  0.0014 s | 256 x 256 leaves | occupied 45018 (68.7%), 7.4 points per occupied leaf, max 217
+[tree]  0.0020 s | 256 x 256 leaves | occupied 45018 (68.7%), 7.4 points per occupied leaf, max 217
 [cm]    0.0004 s | root N = 334863 | levels with wrong total = 0 | root center err = 3.4e-16
-[walk]  0.6632 s | Frep rel err = 8.13e-03 | Z = 7455227997, rel err = 4.85e-03 | 537.2 cells per point
-[grad]  rel err = 2.97e-03 | total time (P + attr + tree + cm + walk) = 0.7146 s
+[walk]  0.6216 s | Frep rel err = 8.13e-03 | Z = 7455227997, rel err = 4.85e-03 | 537.2 cells per point
+[grad]  rel err = 2.97e-03 | total time (P + attr + tree + cm + walk) = 0.6755 s
 [save]  results/com-Amazon.mat (written and read back OK)
-csv,com-Amazon,seq,1,334863,1851744,8,0.5,5,0.047181,0.002512,0.001359,0.000409,0.663152,0.714613,0.000000
+csv,com-Amazon,seq,1,334863,1851744,8,0.5,5,0.048874,0.002512,0.002023,0.000427,0.621649,0.675485,0.000000

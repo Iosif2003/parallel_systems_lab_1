@@ -1,17 +1,22 @@
 /* src/main.c -- διαβάζει έναν γράφο, τρέχει τις φάσεις, μετράει τον χρόνο της καθεμιάς,
  * τις ελέγχει με το <graph>-ref.mat και (με --save) αποθηκεύει τα αποτελέσματα.
  *
- * Χρήση: ./tsne data/k49_norm_10NN [-L depth] [-t theta] [-r reps] [--save] [--direct]
+ * Χρήση: ./tsne_<εκδοχή> data/k49_norm_10NN [-p threads] [-L depth] [-t theta] [-r reps]
+ *                                          [--save] [--agree] [--direct]
+ *   (εκδοχές: tsne_seq, tsne_omp, ...: ίδιο πρόγραμμα, άλλος «μοιραστής δουλειάς», δες par.h)
+ *   -p threads: πόσα νήματα (στη σειριακή αγνοείται)
  *   -L depth: βάθος του quadtree (φύλλα 2^L x 2^L)· αν λείπει, διαλέγεται από το n
  *   -t theta: γωνία ανοίγματος του Barnes-Hut· αν λείπει, από το <graph>-Y0.mat (0.5)
  *   -r reps : κάθε φάση τρέχει reps φορές και κρατάμε τον ΔΙΑΜΕΣΟ χρόνο (default 1)
  *   --save  : γράφει results/<graph>.mat (beta, Fattr, Frep, Z)
+ *   --agree : συγκρίνει τα αποτελέσματα με το results/<graph>.mat της σειριακής
  *   --direct: τρέχει και την άπωση απευθείας, O(n^2) (μόνο για μικρούς γράφους, π.χ. k49)
  *
  * Η τελευταία γραμμή που τυπώνει αρχίζει με "csv," και έχει όλους τους χρόνους, για να
  * τη μαζεύουν τα scripts των μετρήσεων (βήμα 11).
  */
 #include "tsne.h"
+#include "par.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,9 +24,6 @@
 #include <sys/stat.h>
 #include <time.h>
 
-#ifndef TSNE_VERSION
-#define TSNE_VERSION "seq"   /* οι παράλληλες εκδοχές (βήματα 8-10) θα το αλλάζουν */
-#endif
 #define MAXREP 100
 
 /* Ρολόι τοίχου σε δευτερόλεπτα (για τον χρόνο κάθε φάσης). */
@@ -58,11 +60,13 @@ static double rel_err(const double *x, const double *ref, int64_t len) {
 
 int main(int argc, char **argv) {
   const char *base = NULL;
-  int direct = 0, save = 0, L = 0, reps = 1;
+  int direct = 0, save = 0, agree = 0, L = 0, reps = 1, p = 0;
   double theta = -1;   /* -1 = πάρε το theta από το <graph>-Y0.mat (0.5) */
   for (int a = 1; a < argc; a++) {
     if (!strcmp(argv[a], "--direct")) direct = 1;
     else if (!strcmp(argv[a], "--save")) save = 1;
+    else if (!strcmp(argv[a], "--agree")) agree = 1;
+    else if (!strcmp(argv[a], "-p") && a + 1 < argc) p = atoi(argv[++a]);
     else if (!strcmp(argv[a], "-L") && a + 1 < argc) L = atoi(argv[++a]);
     else if (!strcmp(argv[a], "-t") && a + 1 < argc) theta = atof(argv[++a]);
     else if (!strcmp(argv[a], "-r") && a + 1 < argc) reps = atoi(argv[++a]);
@@ -70,12 +74,13 @@ int main(int argc, char **argv) {
     else base = NULL, a = argc;  /* περίσσιο όρισμα: τύπωσε τη χρήση */
   }
   if (!base || L < 0 || L > QT_MAXDEPTH || reps < 1 || reps > MAXREP) {
-    fprintf(stderr, "usage: %s data/<graph> [-L depth (1..%d)] [-t theta] [-r reps (1..%d)] "
-            "[--save] [--direct]\n", argv[0], QT_MAXDEPTH, MAXREP);
+    fprintf(stderr, "usage: %s data/<graph> [-p threads] [-L depth (1..%d)] [-t theta] "
+            "[-r reps (1..%d)] [--save] [--agree] [--direct]\n", argv[0], QT_MAXDEPTH, MAXREP);
     return 1;
   }
   const char *name = strrchr(base, '/') ? strrchr(base, '/') + 1 : base;  /* "k49_norm_10NN" */
-  int nthreads = 1;   /* σειριακό· οι παράλληλες εκδοχές θα βάζουν εδώ τα νήματά τους */
+  par_init(p);                       /* φτιάχνει (και «ζεσταίνει») τα νήματα του μοντέλου */
+  int nthreads = par_threads();
 
   graph_t W; state_t S; ref_t R;
   if (read_graph(base, &W) || read_state(base, &S) || read_ref(base, &R)) return 1;
@@ -84,7 +89,7 @@ int main(int argc, char **argv) {
   if (L == 0) L = qt_default_depth(n);
   if (theta < 0) theta = S.theta;
   printf("%s [%s, %d thread(s)]: n = %lld, nnz = %lld, u = %g, theta = %g, L = %d, reps = %d\n",
-         name, TSNE_VERSION, nthreads, (long long)n, (long long)W.nnz, S.u, theta, L, reps);
+         name, par_name(), nthreads, (long long)n, (long long)W.nnz, S.u, theta, L, reps);
 
   /* Το compute_P ψάχνει δυαδικά μέσα σε κάθε κομμάτι: ελέγχουμε ότι είναι ταξινομημένα. */
   for (int64_t j = 0; j < n; j++)
@@ -204,6 +209,23 @@ int main(int argc, char **argv) {
     printf("[save]  %s (written and read back OK)\n", path);
   }
 
+  /* ---- Συμφωνία με τη σειριακή: «All four must agree» (εκφώνηση) ---- */
+  if (agree) {
+    char path[4096];
+    snprintf(path, sizeof path, "results/%s.mat", name);
+    double *b2 = malloc(n * sizeof *b2), *fa2 = malloc(2 * n * sizeof *fa2),
+           *fr2 = malloc(2 * n * sizeof *fr2), Z2;
+    if (load_results(path, n, b2, fa2, fr2, &Z2)) {
+      fprintf(stderr, "cannot read %s (run the sequential version with --save first)\n", path);
+      return 1;
+    }
+    double eb = max_abs_diff(beta, b2, n), ea = max_abs_diff(Fattr, fa2, 2 * n),
+           er = max_abs_diff(Frep, fr2, 2 * n), ez = fabs(Z - Z2);
+    printf("[agree] vs %s: max |diff| beta %.1e, Fattr %.1e, Frep %.1e, Z %.1e%s\n", path, eb, ea,
+           er, ez, (eb == 0 && ea == 0 && er == 0 && ez == 0) ? "  -> IDENTICAL" : "");
+    free(b2); free(fa2); free(fr2);
+  }
+
   /* ---- Άπωση απευθείας, O(n^2): μόνο με --direct (στον k49 θέλει λίγα δευτερόλεπτα,
    *      στο Amazon θα ήθελε πολλά λεπτά). Τη συγκρίνουμε και με το Barnes-Hut. ---- */
   double tD = 0;
@@ -226,7 +248,7 @@ int main(int argc, char **argv) {
   /* Μία γραμμή με όλα, για τα scripts:
    * csv,graph,version,threads,n,nnz,L,theta,reps,P,attr,tree,cm,walk,total,direct */
   printf("csv,%s,%s,%d,%lld,%lld,%d,%g,%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n", name,
-         TSNE_VERSION, nthreads, (long long)n, (long long)W.nnz, L, theta, reps, tP, tA, tT, tC,
+         par_name(), nthreads, (long long)n, (long long)W.nnz, L, theta, reps, tP, tA, tT, tC,
          tW, total, tD);
 
   qt_free(&T);

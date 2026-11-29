@@ -7,6 +7,7 @@
  *       στο κομμάτι του j, στη θέση m όπου row[m] == i.
  */
 #include "tsne.h"
+#include "par.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -85,16 +86,25 @@ static int64_t find_pos(const int64_t *row, int64_t a, int64_t b, int64_t key) {
   return a;  /* ο καλών ελέγχει ότι row[a] == key */
 }
 
-void compute_P(const graph_t *W, double u, double *beta, double *P, pstats_t *st) {
-  int64_t n = W->n;
-  double *pc = malloc(W->nnz * sizeof *pc);  /* pc[k] = p_{j|i}, με i = κόμβος του κομματιού, j = row[k] */
-  pstats_t s = {0, 0, 0, 0};
+/* ---- Παράλληλα: κάθε κομμάτι = κόμβοι a..b-1. Κάθε κόμβος γράφει ΜΟΝΟ στις δικές του θέσεις
+ *      (beta[i], pc[k] και P[k] για k στο κομμάτι του), άρα κανένα νήμα δεν πατάει σε άλλο. ---- */
+#define CH_NODES 256   /* κόμβοι ανά κομμάτι */
 
-  /* (α) η γνώμη του καθενός */
-  for (int64_t i = 0; i < n; i++) {
-    int64_t a = W->colptr[i], d = W->colptr[i + 1] - a;
+typedef struct {
+  const graph_t *W;
+  double u, *beta, *pc, *P;
+  pstats_t *part;      /* ένα pstats_t ανά κομμάτι: τα στατιστικά αθροίζονται στο τέλος */
+} pctx_t;
+
+/* (α) η γνώμη του καθενός, για τους κόμβους a..b-1 */
+static void rows_body(void *v, int64_t a, int64_t b) {
+  pctx_t *c = v;
+  const graph_t *W = c->W;
+  pstats_t s = {0, 0, 0, 0};
+  for (int64_t i = a; i < b; i++) {
+    int64_t k0 = W->colptr[i], d = W->colptr[i + 1] - k0;
     int it;
-    beta[i] = row_probs(W->val + a, d, u, pc + a, &it);
+    c->beta[i] = row_probs(W->val + k0, d, c->u, c->pc + k0, &it);
     if (it > 0) {
       s.nbisect++;
       s.iters_total += it;
@@ -102,9 +112,15 @@ void compute_P(const graph_t *W, double u, double *beta, double *P, pstats_t *st
       if (it == MAXITER) s.nmaxed++;
     }
   }
+  c->part[a / CH_NODES] = s;
+}
 
-  /* (β) μέσος όρος των δύο γνωμών */
-  for (int64_t i = 0; i < n; i++) {
+/* (β) μέσος όρος των δύο γνωμών, για τις ακμές των κόμβων a..b-1.
+ *     Διαβάζει pc από ΑΛΛΟΥΣ κόμβους (pc[m]), γι' αυτό τρέχει μόνο αφού τελειώσει ΟΛΟ το (α). */
+static void sym_body(void *v, int64_t a, int64_t b) {
+  pctx_t *c = v;
+  const graph_t *W = c->W;
+  for (int64_t i = a; i < b; i++) {
     for (int64_t k = W->colptr[i]; k < W->colptr[i + 1]; k++) {
       int64_t j = W->row[k];
       int64_t m = find_pos(W->row, W->colptr[j], W->colptr[j + 1], i);
@@ -113,10 +129,26 @@ void compute_P(const graph_t *W, double u, double *beta, double *P, pstats_t *st
                 (long long)i, (long long)j);
         exit(1);
       }
-      P[k] = (pc[k] + pc[m]) / (2.0 * n);
+      c->P[k] = (c->pc[k] + c->pc[m]) / (2.0 * W->n);
     }
   }
+}
 
-  free(pc);
+void compute_P(const graph_t *W, double u, double *beta, double *P, pstats_t *st) {
+  int64_t n = W->n, nch = par_nchunks(n, CH_NODES);
+  pctx_t c = { W, u, beta, malloc(W->nnz * sizeof(double)), P, malloc(nch * sizeof(pstats_t)) };
+
+  par_for(n, CH_NODES, rows_body, &c);   /* (α) */
+  par_for(n, CH_NODES, sym_body, &c);    /* (β): το par_for του (α) έχει ήδη περιμένει όλους */
+
+  pstats_t s = {0, 0, 0, 0};             /* τα στατιστικά των κομματιών, με τη σειρά */
+  for (int64_t q = 0; q < nch; q++) {
+    s.nbisect += c.part[q].nbisect;
+    s.iters_total += c.part[q].iters_total;
+    if (c.part[q].iters_max > s.iters_max) s.iters_max = c.part[q].iters_max;
+    s.nmaxed += c.part[q].nmaxed;
+  }
+  free(c.pc);
+  free(c.part);
   if (st) *st = s;
 }

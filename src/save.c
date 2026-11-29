@@ -47,3 +47,21 @@ int save_results(const char *path, int64_t n, const double *beta, const double *
   if (!ok) { fprintf(stderr, "%s: read-back check failed\n", path); return -1; }
   return 0;
 }
+
+/* Διαβάζει τη μεταβλητή name (len δεκαδικοί) στο x. */
+static int get(mat_t *f, const char *name, size_t len, double *x) {
+  matvar_t *v = Mat_VarRead(f, name);
+  int ok = v && v->data_type == MAT_T_DOUBLE && v->nbytes == len * sizeof(double);
+  if (ok) memcpy(x, v->data, len * sizeof(double));
+  if (v) Mat_VarFree(v);
+  return ok;
+}
+
+int load_results(const char *path, int64_t n, double *beta, double *Fattr, double *Frep, double *Z) {
+  mat_t *f = Mat_Open(path, MAT_ACC_RDONLY);
+  if (!f) return -1;
+  int ok = get(f, "beta", n, beta) && get(f, "Fattr", 2 * n, Fattr) &&
+           get(f, "Frep", 2 * n, Frep) && get(f, "Z", 1, Z);
+  Mat_Close(f);
+  return ok ? 0 : -1;
+}

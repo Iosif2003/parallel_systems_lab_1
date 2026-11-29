@@ -15,6 +15,8 @@
  * χρειάζεται εξαίρεση μόνο στα φύλλα.
  */
 #include "tsne.h"
+#include "par.h"
+#include <stdlib.h>
 
 typedef struct {
   const qtree_t *T;
@@ -63,20 +65,43 @@ static void walk(walk_t *w, int l, int64_t a, int64_t b) {
       walk(w, l + 1, 2 * a + da, 2 * b + db);
 }
 
-double compute_rep_bh(const qtree_t *T, double theta, double *Frep, int64_t *visits) {
-  double Z = 0;
+/* ---- Παράλληλα (βήμα 8): κάθε κομμάτι = θέσεις s από a ως b-1 (με τη σειρά των φύλλων).
+ *      Κάθε σημείο κάνει τη δική του διαδρομή και γράφει μόνο το δικό του Frep· το δέντρο
+ *      το διαβάζουν όλα, κανένα δεν το αλλάζει. Κάθε κομμάτι κρατάει το δικό του μερικό Z
+ *      (και πλήθος επισκέψεων), και τα προσθέτουμε με τη σειρά στο τέλος. ---- */
+#define CH_WALK 128    /* σημεία ανά κομμάτι */
+
+typedef struct { const qtree_t *T; double theta; double *Frep, *zpart; int64_t *vpart; } bctx_t;
+
+static void bh_body(void *v, int64_t a, int64_t b) {
+  bctx_t *c = v;
+  const qtree_t *T = c->T;
+  double z = 0;
   int64_t vis = 0;
   /* Τα σημεία τα παίρνουμε με τη σειρά των φύλλων (s), όχι με τη σειρά 0..n-1:
    * διαδοχικά σημεία είναι γείτονες στο επίπεδο, κάνουν σχεδόν την ίδια διαδρομή,
    * και βρίσκουν τα ίδια κελιά ήδη στην cache. */
-  for (int64_t s = 0; s < T->n; s++) {
-    walk_t w = { T, theta * theta, T->perm[s], T->Ys[2 * s], T->Ys[2 * s + 1], 0, 0, 0, 0 };
+  for (int64_t s = a; s < b; s++) {
+    walk_t w = { T, c->theta * c->theta, T->perm[s], T->Ys[2 * s], T->Ys[2 * s + 1], 0, 0, 0, 0 };
     walk(&w, 0, 0, 0);
-    Frep[2 * w.i] = w.fx;          /* γράφουμε στη θέση του σημείου i, όχι του s */
-    Frep[2 * w.i + 1] = w.fy;
-    Z += w.z;
+    c->Frep[2 * w.i] = w.fx;       /* γράφουμε στη θέση του σημείου i, όχι του s */
+    c->Frep[2 * w.i + 1] = w.fy;
+    z += w.z;
     vis += w.visits;
   }
+  c->zpart[a / CH_WALK] = z;
+  c->vpart[a / CH_WALK] = vis;
+}
+
+double compute_rep_bh(const qtree_t *T, double theta, double *Frep, int64_t *visits) {
+  int64_t nch = par_nchunks(T->n, CH_WALK);
+  bctx_t c = { T, theta, Frep, malloc(nch * sizeof(double)), malloc(nch * sizeof(int64_t)) };
+  par_for(T->n, CH_WALK, bh_body, &c);
+  double Z = 0;
+  int64_t vis = 0;
+  for (int64_t q = 0; q < nch; q++) { Z += c.zpart[q]; vis += c.vpart[q]; }  /* με τη σειρά */
+  free(c.zpart);
+  free(c.vpart);
   for (int64_t k = 0; k < 2 * T->n; k++) Frep[k] /= Z;
   if (visits) *visits = vis;
   return Z;

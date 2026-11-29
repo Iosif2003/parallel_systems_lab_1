@@ -1,10 +1,10 @@
 k49_norm_10NN [seq, 1 thread(s)]: n = 38547, nnz = 618158, u = 10, theta = 0.5, L = 7, reps = 5
-[P]     0.0477 s | sum P - 1 = -1.81e-14 | max|beta - ref| = 1.22e-04 | uniform mismatch = 0
+[P]     0.0473 s | sum P - 1 = -1.81e-14 | max|beta - ref| = 1.22e-04 | uniform mismatch = 0
         bisection: 34098 nodes, 16.4 steps on average, max 22, 0 hit the cap
 [attr]  0.0005 s | rel err = 1.29e-05 | max abs err = 4.11e-11 | sum = (-7.1e-19, 4.3e-19)
-[tree]  0.0001 s | 128 x 128 leaves | occupied 9460 (57.7%), 4.1 points per occupied leaf, max 43
+[tree]  0.0002 s | 128 x 128 leaves | occupied 9460 (57.7%), 4.1 points per occupied leaf, max 43
 [cm]    0.0001 s | root N = 38547 | levels with wrong total = 0 | root center err = 2.4e-16
-[walk]  0.0576 s | Frep rel err = 9.21e-03 | Z = 73754933.91, rel err = 5.00e-03 | 412.1 cells per point
-[grad]  rel err = 8.29e-03 | total time (P + attr + tree + cm + walk) = 0.1060 s
+[walk]  0.0568 s | Frep rel err = 9.21e-03 | Z = 73754933.91, rel err = 5.00e-03 | 412.1 cells per point
+[grad]  rel err = 8.29e-03 | total time (P + attr + tree + cm + walk) = 0.1050 s
 [save]  results/k49_norm_10NN.mat (written and read back OK)
-csv,k49_norm_10NN,seq,1,38547,618158,7,0.5,5,0.047670,0.000519,0.000147,0.000052,0.057600,0.105988,0.000000
+csv,k49_norm_10NN,seq,1,38547,618158,7,0.5,5,0.047301,0.000544,0.000241,0.000073,0.056838,0.104997,0.000000

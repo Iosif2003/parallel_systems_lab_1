@@ -63,5 +63,7 @@ double compute_rep_bh(const qtree_t *T, double theta, double *Frep, int64_t *vis
  *      Επιστρέφει 0 αν γράφτηκε ΚΑΙ ξαναδιαβάστηκε ίδιο ---- */
 int save_results(const char *path, int64_t n, const double *beta, const double *Fattr,
                  const double *Frep, double Z);
+/* ---- Βήμα 8: το αντίστροφο, για να συγκρίνουμε μια παράλληλη εκδοχή με τη σειριακή ---- */
+int load_results(const char *path, int64_t n, double *beta, double *Fattr, double *Frep, double *Z);
 
 #endif
