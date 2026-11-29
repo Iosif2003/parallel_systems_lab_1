@@ -3,3 +3,4 @@ starter/readdata
 test_small
 tsne
 tsne_*
+*.dSYM
