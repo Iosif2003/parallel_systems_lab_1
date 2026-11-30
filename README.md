@@ -18,6 +18,7 @@ make cilksan            # OpenCilk race detector on k49
 bash scripts/measure.sh [graphs...]   # all timings -> results/*.csv
 python3 scripts/plots.py              # results/plots/*.svg
 python3 scripts/predict.py            # DBLP prediction from the k49/Amazon timings
+bash report/build.sh                  # report/report.pdf (4 pages) and report/slides.pdf (5 slides), in Greek
 ```
 
 Options of `tsne_*`: `-p threads`, `-L depth` (quadtree leaves 2^L x 2^L; default ≈ 4 points per

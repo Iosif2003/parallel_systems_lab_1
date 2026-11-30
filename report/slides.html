@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Graph t-SNE — διαφάνειες</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --paper: #f6f3ec; --ink: #1d1c1a; --soft: #6d6a63; --rule: #cfc9bc; --accent: #9a3324; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Iowan Old Style", Charter, Georgia, serif; }
+  .slide { width: 1280px; height: 720px; box-sizing: border-box; padding: 54px 72px 46px; position: relative;
+           break-after: page; overflow: hidden; background: var(--paper); }
+  .slide:last-child { break-after: auto; }
+  .kicker { font-family: Menlo, monospace; font-size: 15px; letter-spacing: 0.6px; color: var(--accent);
+            text-transform: lowercase; margin: 0 0 14px; }
+  h1 { font-size: 44px; line-height: 1.12; font-weight: 600; margin: 0 0 22px; letter-spacing: -0.4px; max-width: 1080px; }
+  h1 em { font-style: italic; color: var(--accent); font-weight: 600; }
+  p { font-size: 23px; line-height: 1.38; margin: 0 0 12px; }
+  .soft { color: var(--soft); }
+  .mono, code { font-family: Menlo, monospace; }
+  code { font-size: 0.86em; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 26px; display: flex; justify-content: space-between;
+          font-family: Menlo, monospace; font-size: 13px; color: var(--soft); border-top: 1px solid var(--rule); padding-top: 9px; }
+  .cols { display: flex; gap: 56px; align-items: flex-start; }
+  .rule { border: 0; border-top: 1px solid var(--rule); margin: 18px 0; }
+  table { border-collapse: collapse; font-size: 20px; font-variant-numeric: tabular-nums; }
+  th { font-weight: normal; font-style: italic; color: var(--soft); text-align: right; padding: 4px 14px;
+       border-bottom: 1px solid var(--ink); }
+  td { text-align: right; padding: 5px 14px; }
+  td.l, th.l { text-align: left; }
+  tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+  .big { font-size: 92px; line-height: 0.95; font-weight: 600; color: var(--accent); letter-spacing: -2px; }
+  .bigcap { font-size: 19px; color: var(--soft); margin-top: 6px; }
+  .eq { font-size: 34px; margin: 6px 0 22px; font-style: italic; }
+  .eq sup, .eq sub { font-size: 60%; }
+  pre { font-family: Menlo, monospace; font-size: 15.5px; line-height: 1.45; margin: 0; white-space: pre; }
+  .code3 { display: flex; gap: 26px; margin-top: 10px; }
+  .code3 > div { flex: 1; border-top: 2px solid var(--ink); padding-top: 10px; }
+  .code3 h4 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+  .code3 p { font-size: 17px; color: var(--soft); margin-top: 10px; }
+  img.fig { display: block; background: white; border: 1px solid var(--rule); }
+  .note { font-size: 19px; color: var(--soft); }
+  .tag { font-family: Menlo, monospace; font-size: 14px; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide">
+  <div class="kicker">παράλληλα &amp; διανεμημένα · εργασία 1</div>
+  <h1>Μία κλίση t-SNE σε γράφο:<br><em>έλξη</em> στις ακμές, <em>άπωση</em> σε όλα τα ζεύγη</h1>
+  <div class="eq">∂C/∂y<sub>i</sub> = 4 ( F<sup>attr</sup><sub>i</sub> − F<sup>rep</sup><sub>i</sub> )</div>
+  <div class="cols">
+    <div style="flex: 1.05">
+      <p><b>Έλξη:</b> αραιός × πυκνός, ένα πέρασμα στις ακμές, κόστος <span class="mono">O(nnz)</span>.</p>
+      <p><b>Άπωση:</b> κάθε ζεύγος σημείων, <span class="mono">O(n²)</span>. Με quadtree και Barnes–Hut γίνεται
+        περίπου <span class="mono">O(n log n)</span>.</p>
+      <p class="soft">Τέσσερις εκδοχές: σειριακή, OpenMP, Pthreads, OpenCilk. Apple M3: 4 πυρήνες απόδοσης και 4 εξοικονόμησης.</p>
+    </div>
+    <div style="flex: 1">
+      <table>
+        <thead><tr><th class="l">γράφος</th><th>κόμβοι</th><th>nnz</th><th>βάρη</th></tr></thead>
+        <tbody>
+          <tr><td class="l">k49_norm_10NN</td><td>38.547</td><td>0,62 M</td><td>ναι</td></tr>
+          <tr><td class="l">com-Amazon</td><td>334.863</td><td>1,85 M</td><td>όχι</td></tr>
+          <tr><td class="l">coPapersDBLP</td><td>540.486</td><td>30,5 M</td><td>όχι</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>Ιωσήφ Σωτηριάδης</span><span>1 / 5</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">δέντρο και barnes–hut</div>
+  <h1>Σταθερό πλέγμα: όλα τα επίπεδα σε <em>έναν</em> πίνακα, χωρίς δείκτες</h1>
+  <div class="cols">
+    <svg width="430" height="430" viewBox="0 0 430 430" style="flex: none">
+      <rect x="10" y="10" width="400" height="400" fill="white" stroke="#1d1c1a" stroke-width="1.2"/>
+      <g stroke="#e4dfd4" stroke-width="1">
+        <path d="M60 10V410M110 10V410M160 10V410M260 10V410M310 10V410M360 10V410M10 60H410M10 110H410M10 160H410M10 260H410M10 310H410M10 360H410"/>
+      </g>
+      <g stroke="#b9b2a4" stroke-width="1.3"><path d="M210 10V410M10 210H410M310 10V210M210 110H410"/></g>
+      <rect x="310" y="10" width="100" height="100" fill="#9a3324" fill-opacity="0.08" stroke="#9a3324" stroke-width="1.8"/>
+      <g fill="#1d1c1a">
+        <circle cx="330" cy="40" r="3.2"/><circle cx="345" cy="30" r="3.2"/><circle cx="362" cy="45" r="3.2"/><circle cx="340" cy="62" r="3.2"/>
+        <circle cx="372" cy="58" r="3.2"/><circle cx="385" cy="40" r="3.2"/><circle cx="355" cy="78" r="3.2"/><circle cx="378" cy="85" r="3.2"/>
+        <circle cx="392" cy="70" r="3.2"/><circle cx="348" cy="95" r="3.2"/>
+        <circle cx="55" cy="345" r="3.2"/><circle cx="92" cy="350" r="3.2"/><circle cx="66" cy="388" r="3.2"/><circle cx="110" cy="368" r="3.2"/>
+        <circle cx="45" cy="318" r="3.2"/><circle cx="128" cy="332" r="3.2"/><circle cx="170" cy="262" r="3.2"/><circle cx="184" cy="286" r="3.2"/>
+        <circle cx="38" cy="60" r="3.2"/><circle cx="150" cy="150" r="3.2"/><circle cx="262" cy="170" r="3.2"/><circle cx="240" cy="330" r="3.2"/>
+      </g>
+      <line x1="70" y1="360" x2="361" y2="60" stroke="#9a3324" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <circle cx="361" cy="60" r="6.5" fill="none" stroke="#9a3324" stroke-width="2"/>
+      <circle cx="70" cy="360" r="6.5" fill="#9a3324"/>
+      <text x="22" y="402" font-family="Menlo" font-size="14" fill="#9a3324">y_i</text>
+      <text x="200" y="200" font-family="Menlo" font-size="16" fill="#9a3324">d</text>
+      <line x1="310" y1="110" x2="410" y2="10" stroke="#1d1c1a" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="314" y="128" font-family="Menlo" font-size="13" fill="#1d1c1a">r · N = 10</text>
+    </svg>
+    <div style="flex: 1">
+      <p>Κελί με <span class="mono">r/d &lt; θ = 0,5</span> (r: διαγώνιος) &rarr; προσεγγίζεται από το <b>κέντρο μάζας</b> του, με βάρος N.
+        Διαφορετικά εξετάζονται τα παιδιά του· στα φύλλα η άθροιση γίνεται ανά σημείο.</p>
+      <p>Κατασκευή = <b>counting sort</b> των σημείων ανά φύλλο. Κέντρα: από τα φύλλα προς τη ρίζα.</p>
+      <hr class="rule">
+      <table>
+        <tbody>
+          <tr><td class="l">k49: απευθείας O(n²) / Barnes–Hut</td><td class="mono">1,59 s / 0,060 s</td></tr>
+          <tr><td class="l">η απευθείας είναι ταχύτερη κάτω από</td><td class="mono">≈ 400 σημεία</td></tr>
+          <tr><td class="l">βάθος L με ≈ 4 σημεία/φύλλο</td><td class="mono">7 · 8 · 9 = βέλτιστο</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>src/quadtree.c · src/bh.c</span><span>2 / 5</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">παραλληλισμός</div>
+  <h1>Οι πυρήνες γράφονται <em>μία</em> φορά. Τα τρία μοντέλα αλλάζουν μόνο το <span class="mono" style="font-size: 0.82em">par_for</span></h1>
+  <pre>par_for(n, chunk, body, arg);   <span class="soft">// body(arg, a, b): επεξεργασία των στοιχείων a..b-1</span></pre>
+  <div class="code3">
+    <div><h4>OpenMP</h4>
+<pre>#pragma omp parallel for \
+        schedule(dynamic, 1)
+for (c = 0; c &lt; nch; c++)
+  body(arg, c*chunk, ...);</pre>
+      <p>επαναχρησιμοποιούμενη ομάδα νημάτων</p></div>
+    <div><h4>Pthreads</h4>
+<pre>c = __atomic_fetch_add(&amp;next, 1);
+if (c &gt;= nch) break;
+body(arg, c*chunk, ...);
+<span class="soft">// p-1 create, ..., join</span></pre>
+      <p>κοινός ατομικός μετρητής, δυναμική ανάθεση</p></div>
+    <div><h4>OpenCilk</h4>
+<pre>#pragma cilk grainsize 1
+cilk_for (c = 0; c &lt; nch; c++)
+  body(arg, c*chunk, ...);</pre>
+      <p>work stealing μεταξύ των workers</p></div>
+  </div>
+  <hr class="rule">
+  <p><b>Ίδια αποτελέσματα bit προς bit</b> σε όλες τις εκδοχές και για κάθε p: αθροίσματα ανά κομμάτι με σταθερή σειρά,
+    και ταξινόμηση μέσα σε κάθε φύλλο μετά τα atomic. <span class="soft">Cilksan: 0 races.</span></p>
+  <div class="foot"><span>src/par.h · par_omp.c · par_pthreads.c · par_cilk.c</span><span>3 / 5</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">αποτελέσματα</div>
+  <h1>DBLP: από 1,81 s σε <em>0,41 s</em> με 8 νήματα· η κλιμάκωση καθορίζεται από τους 4 πυρήνες απόδοσης</h1>
+  <div class="cols" style="gap: 40px">
+    <img class="fig" src="../results/plots/phase_speedup_DBLP.svg" style="width: 560px">
+    <div style="flex: 1">
+      <table>
+        <thead><tr><th class="l"></th><th>4 νήματα</th><th>8 νήματα</th></tr></thead>
+        <tbody>
+          <tr><td class="l">k49</td><td>3,7×</td><td>5,0×</td></tr>
+          <tr><td class="l">Amazon</td><td>3,4×</td><td>4,4×</td></tr>
+          <tr><td class="l">DBLP</td><td>3,6×</td><td>4,5×</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top: 16px">OpenMP· τα τρία μοντέλα απέχουν &lt; 10%.</p>
+      <p style="font-size: 20px">Έως 4 νήματα σχεδόν γραμμική κλιμάκωση· οι 4 πυρήνες εξοικονόμησης συνεισφέρουν συνολικά περίπου όσο ένας πυρήνας απόδοσης.</p>
+      <p style="font-size: 20px"><b>Κατασκευή δέντρου:</b> 2–5 ms, βραδύτερη παράλληλα (ατομικές λειτουργίες, ενεργοποίηση νημάτων).
+        <b>Έλξη:</b> περιορίζεται από την πρόσβαση στη μνήμη.</p>
+    </div>
+  </div>
+  <div class="foot"><span>results/timings.csv · scripts/plots.py</span><span>4 / 5</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">πρόβλεψη, μέτρηση, ένα σφάλμα</div>
+  <h1>Πρόβλεψη από το Amazon: <em>2,06 s</em>. Μέτρηση στον DBLP: <em>1,81 s</em></h1>
+  <div class="cols">
+    <div style="flex: 1.1">
+      <table>
+        <thead><tr><th class="l">φάση</th><th class="l">μοντέλο</th><th>μέτρηση / πρόβλεψη</th></tr></thead>
+        <tbody>
+          <tr><td class="l">διάσχιση</td><td class="l mono">n log n</td><td>0,99</td></tr>
+          <tr><td class="l">P</td><td class="l mono">nnz</td><td>0,75</td></tr>
+          <tr><td class="l">έλξη</td><td class="l mono">nnz</td><td>0,69</td></tr>
+          <tr><td class="l">δέντρο</td><td class="l mono">n</td><td>1,45</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size: 20px; margin-top: 16px">Το μοντέλο ∝ nnz υποθέτει σταθερό κόστος ανά ακμή· με μέσο βαθμό 56 αντί για 5,5,
+        το κόστος ανά κόμβο κατανέμεται σε δεκαπλάσιο αριθμό ακμών.</p>
+    </div>
+    <div style="flex: 1">
+      <p class="tag">ένα σφάλμα</p>
+      <p style="font-size: 21px">Σύγχυση <b>αριθμού κόμβου</b> με <b>θέση</b> στον πίνακα <code>row</code> κατά τη συμμετρικοποίηση.
+        Εμφανίστηκε στο <code>test_small</code> (ΣP = 1,29) και εντοπίστηκε με ιχνηλάτηση της ακμής (2, 1).</p>
+      <p class="tag" style="margin-top: 22px">AI</p>
+      <p style="font-size: 19px" class="soft">Ο κώδικας αναπτύχθηκε βήμα-βήμα με το Claude. Τα σφάλματά του (π.χ. <code>setenv</code> για τους
+        workers του Cilk) περιγράφονται στην αναφορά, §7.</p>
+    </div>
+  </div>
+  <div class="foot"><span>github.com/Iosif2003/parallel_systems_lab_1</span><span>5 / 5</span></div>
+</section>
+
+</body>
+</html>

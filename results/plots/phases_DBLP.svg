@@ -1,83 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="460" height="300" viewBox="0 0 460 300" font-family="Helvetica, Arial, sans-serif" font-size="11">
-<rect width="460" height="300" fill="white"/>
-<text x="56" y="18" font-size="12" font-weight="bold">DBLP: time per phase (OpenMP)</text>
-<line x1="56" y1="258.0" x2="340" y2="258.0" stroke="#e5e5e5"/>
-<text x="50" y="262.0" text-anchor="end">0.0001</text>
-<line x1="56" y1="212.4" x2="340" y2="212.4" stroke="#e5e5e5"/>
-<text x="50" y="216.4" text-anchor="end">0.001</text>
-<line x1="56" y1="166.8" x2="340" y2="166.8" stroke="#e5e5e5"/>
-<text x="50" y="170.8" text-anchor="end">0.01</text>
-<line x1="56" y1="121.2" x2="340" y2="121.2" stroke="#e5e5e5"/>
-<text x="50" y="125.2" text-anchor="end">0.1</text>
-<line x1="56" y1="75.6" x2="340" y2="75.6" stroke="#e5e5e5"/>
-<text x="50" y="79.6" text-anchor="end">1</text>
-<line x1="56" y1="30.0" x2="340" y2="30.0" stroke="#e5e5e5"/>
-<text x="50" y="34.0" text-anchor="end">10</text>
-<text x="56.0" y="273" text-anchor="middle">1</text>
-<text x="96.6" y="273" text-anchor="middle">2</text>
-<text x="137.1" y="273" text-anchor="middle">3</text>
-<text x="177.7" y="273" text-anchor="middle">4</text>
-<text x="218.3" y="273" text-anchor="middle">5</text>
-<text x="258.9" y="273" text-anchor="middle">6</text>
-<text x="299.4" y="273" text-anchor="middle">7</text>
-<text x="340.0" y="273" text-anchor="middle">8</text>
-<line x1="56" y1="258" x2="340" y2="258" stroke="#333"/>
-<line x1="56" y1="30" x2="56" y2="258" stroke="#333"/>
-<text x="198.0" y="292" text-anchor="middle">threads p</text>
-<text x="14" y="144.0" text-anchor="middle" transform="rotate(-90 14 144.0)">seconds (log)</text>
-<polyline points="56.0,83.4 96.6,96.5 137.1,102.9 177.7,107.7 218.3,109.6 258.9,108.2 299.4,111.1 340.0,112.3" fill="none" stroke="#2a6fdb" stroke-width="2"/>
-<circle cx="56.0" cy="83.4" r="2.6" fill="#2a6fdb"/>
-<circle cx="96.6" cy="96.5" r="2.6" fill="#2a6fdb"/>
-<circle cx="137.1" cy="102.9" r="2.6" fill="#2a6fdb"/>
-<circle cx="177.7" cy="107.7" r="2.6" fill="#2a6fdb"/>
-<circle cx="218.3" cy="109.6" r="2.6" fill="#2a6fdb"/>
-<circle cx="258.9" cy="108.2" r="2.6" fill="#2a6fdb"/>
-<circle cx="299.4" cy="111.1" r="2.6" fill="#2a6fdb"/>
-<circle cx="340.0" cy="112.3" r="2.6" fill="#2a6fdb"/>
-<line x1="348" y1="40" x2="366" y2="40" stroke="#2a6fdb" stroke-width="2"/>
-<text x="370" y="44">P</text>
-<polyline points="56.0,146.0 96.6,160.5 137.1,167.9 177.7,172.4 218.3,174.1 258.9,173.6 299.4,175.7 340.0,177.6" fill="none" stroke="#d9822b" stroke-width="2"/>
-<circle cx="56.0" cy="146.0" r="2.6" fill="#d9822b"/>
-<circle cx="96.6" cy="160.5" r="2.6" fill="#d9822b"/>
-<circle cx="137.1" cy="167.9" r="2.6" fill="#d9822b"/>
-<circle cx="177.7" cy="172.4" r="2.6" fill="#d9822b"/>
-<circle cx="218.3" cy="174.1" r="2.6" fill="#d9822b"/>
-<circle cx="258.9" cy="173.6" r="2.6" fill="#d9822b"/>
-<circle cx="299.4" cy="175.7" r="2.6" fill="#d9822b"/>
-<circle cx="340.0" cy="177.6" r="2.6" fill="#d9822b"/>
-<line x1="348" y1="56" x2="366" y2="56" stroke="#d9822b" stroke-width="2"/>
-<text x="370" y="60">attr</text>
-<polyline points="56.0,180.8 96.6,191.1 137.1,196.1 177.7,201.0 218.3,198.8 258.9,196.9 299.4,195.1 340.0,194.7" fill="none" stroke="#8e44ad" stroke-width="2"/>
-<circle cx="56.0" cy="180.8" r="2.6" fill="#8e44ad"/>
-<circle cx="96.6" cy="191.1" r="2.6" fill="#8e44ad"/>
-<circle cx="137.1" cy="196.1" r="2.6" fill="#8e44ad"/>
-<circle cx="177.7" cy="201.0" r="2.6" fill="#8e44ad"/>
-<circle cx="218.3" cy="198.8" r="2.6" fill="#8e44ad"/>
-<circle cx="258.9" cy="196.9" r="2.6" fill="#8e44ad"/>
-<circle cx="299.4" cy="195.1" r="2.6" fill="#8e44ad"/>
-<circle cx="340.0" cy="194.7" r="2.6" fill="#8e44ad"/>
-<line x1="348" y1="72" x2="366" y2="72" stroke="#8e44ad" stroke-width="2"/>
-<text x="370" y="76">tree</text>
-<polyline points="56.0,204.1 96.6,216.1 137.1,223.3 177.7,228.0 218.3,230.0 258.9,230.3 299.4,230.3 340.0,232.4" fill="none" stroke="#c0392b" stroke-width="2"/>
-<circle cx="56.0" cy="204.1" r="2.6" fill="#c0392b"/>
-<circle cx="96.6" cy="216.1" r="2.6" fill="#c0392b"/>
-<circle cx="137.1" cy="223.3" r="2.6" fill="#c0392b"/>
-<circle cx="177.7" cy="228.0" r="2.6" fill="#c0392b"/>
-<circle cx="218.3" cy="230.0" r="2.6" fill="#c0392b"/>
-<circle cx="258.9" cy="230.3" r="2.6" fill="#c0392b"/>
-<circle cx="299.4" cy="230.3" r="2.6" fill="#c0392b"/>
-<circle cx="340.0" cy="232.4" r="2.6" fill="#c0392b"/>
-<line x1="348" y1="88" x2="366" y2="88" stroke="#c0392b" stroke-width="2"/>
-<text x="370" y="92">cm</text>
-<polyline points="56.0,73.6 96.6,87.1 137.1,94.7 177.7,99.2 218.3,99.4 258.9,99.1 299.4,103.0 340.0,103.7" fill="none" stroke="#2b9a66" stroke-width="2"/>
-<circle cx="56.0" cy="73.6" r="2.6" fill="#2b9a66"/>
-<circle cx="96.6" cy="87.1" r="2.6" fill="#2b9a66"/>
-<circle cx="137.1" cy="94.7" r="2.6" fill="#2b9a66"/>
-<circle cx="177.7" cy="99.2" r="2.6" fill="#2b9a66"/>
-<circle cx="218.3" cy="99.4" r="2.6" fill="#2b9a66"/>
-<circle cx="258.9" cy="99.1" r="2.6" fill="#2b9a66"/>
-<circle cx="299.4" cy="103.0" r="2.6" fill="#2b9a66"/>
-<circle cx="340.0" cy="103.7" r="2.6" fill="#2b9a66"/>
-<line x1="348" y1="104" x2="366" y2="104" stroke="#2b9a66" stroke-width="2"/>
-<text x="370" y="108">walk</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240" font-family="Charter, Georgia, serif" font-size="10.5" fill="#1b1b1b">
+<rect width="420" height="240" fill="white"/>
+<line x1="48" y1="200.0" x2="308" y2="200.0" stroke="#ececec" stroke-width="0.8"/>
+<line x1="45" y1="200.0" x2="48" y2="200.0" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="42" y="203.5" text-anchor="end">10<tspan dy="-5" font-size="8">-4</tspan></text>
+<line x1="48" y1="162.4" x2="308" y2="162.4" stroke="#ececec" stroke-width="0.8"/>
+<line x1="45" y1="162.4" x2="48" y2="162.4" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="42" y="165.9" text-anchor="end">10<tspan dy="-5" font-size="8">-3</tspan></text>
+<line x1="48" y1="124.8" x2="308" y2="124.8" stroke="#ececec" stroke-width="0.8"/>
+<line x1="45" y1="124.8" x2="48" y2="124.8" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="42" y="128.3" text-anchor="end">10<tspan dy="-5" font-size="8">-2</tspan></text>
+<line x1="48" y1="87.2" x2="308" y2="87.2" stroke="#ececec" stroke-width="0.8"/>
+<line x1="45" y1="87.2" x2="48" y2="87.2" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="42" y="90.7" text-anchor="end">10<tspan dy="-5" font-size="8">-1</tspan></text>
+<line x1="48" y1="49.6" x2="308" y2="49.6" stroke="#ececec" stroke-width="0.8"/>
+<line x1="45" y1="49.6" x2="48" y2="49.6" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="42" y="53.1" text-anchor="end">10<tspan dy="-5" font-size="8">0</tspan></text>
+<line x1="48" y1="12.0" x2="308" y2="12.0" stroke="#ececec" stroke-width="0.8"/>
+<line x1="45" y1="12.0" x2="48" y2="12.0" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="42" y="15.5" text-anchor="end">10<tspan dy="-5" font-size="8">1</tspan></text>
+<line x1="48.0" y1="200" x2="48.0" y2="203" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="48.0" y="214" text-anchor="middle">1</text>
+<line x1="85.1" y1="200" x2="85.1" y2="203" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="85.1" y="214" text-anchor="middle">2</text>
+<line x1="122.3" y1="200" x2="122.3" y2="203" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="122.3" y="214" text-anchor="middle">3</text>
+<line x1="159.4" y1="200" x2="159.4" y2="203" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="159.4" y="214" text-anchor="middle">4</text>
+<line x1="196.6" y1="200" x2="196.6" y2="203" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="196.6" y="214" text-anchor="middle">5</text>
+<line x1="233.7" y1="200" x2="233.7" y2="203" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="233.7" y="214" text-anchor="middle">6</text>
+<line x1="270.9" y1="200" x2="270.9" y2="203" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="270.9" y="214" text-anchor="middle">7</text>
+<line x1="308.0" y1="200" x2="308.0" y2="203" stroke="#1b1b1b" stroke-width="0.8"/>
+<text x="308.0" y="214" text-anchor="middle">8</text>
+<path d="M48,12 V200 H308" fill="none" stroke="#1b1b1b" stroke-width="0.9"/>
+<text x="178.0" y="233" text-anchor="middle" font-style="italic">νήματα p</text>
+<text x="12" y="106.0" text-anchor="middle" font-style="italic" transform="rotate(-90 12 106.0)">χρόνος (s)</text>
+<polyline points="48.0,56.0 85.1,66.8 122.3,72.1 159.4,76.1 196.6,77.6 233.7,76.5 270.9,78.9 308.0,79.9" fill="none" stroke="#1b1b1b" stroke-width="1.4"/>
+<circle cx="48.0" cy="56.0" r="3.2" fill="#1b1b1b"/>
+<circle cx="85.1" cy="66.8" r="3.2" fill="#1b1b1b"/>
+<circle cx="122.3" cy="72.1" r="3.2" fill="#1b1b1b"/>
+<circle cx="159.4" cy="76.1" r="3.2" fill="#1b1b1b"/>
+<circle cx="196.6" cy="77.6" r="3.2" fill="#1b1b1b"/>
+<circle cx="233.7" cy="76.5" r="3.2" fill="#1b1b1b"/>
+<circle cx="270.9" cy="78.9" r="3.2" fill="#1b1b1b"/>
+<circle cx="308.0" cy="79.9" r="3.2" fill="#1b1b1b"/>
+<polyline points="48.0,107.7 85.1,119.6 122.3,125.7 159.4,129.4 196.6,130.8 233.7,130.4 270.9,132.2 308.0,133.7" fill="none" stroke="#9a3324" stroke-width="1.4"/>
+<rect x="44.8" y="104.5" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<rect x="81.9" y="116.4" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<rect x="119.1" y="122.5" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<rect x="156.2" y="126.2" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<rect x="193.4" y="127.6" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<rect x="230.5" y="127.2" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<rect x="267.7" y="129.0" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<rect x="304.8" y="130.5" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<polyline points="48.0,136.4 85.1,144.9 122.3,149.0 159.4,153.0 196.6,151.2 233.7,149.6 270.9,148.1 308.0,147.8" fill="none" stroke="#3e5f7d" stroke-width="1.4"/>
+<path d="M48.0,132.6 L51.8,139.6 L44.2,139.6 Z" fill="#3e5f7d"/>
+<path d="M85.1,141.1 L88.9,148.1 L81.3,148.1 Z" fill="#3e5f7d"/>
+<path d="M122.3,145.2 L126.1,152.2 L118.5,152.2 Z" fill="#3e5f7d"/>
+<path d="M159.4,149.2 L163.2,156.2 L155.6,156.2 Z" fill="#3e5f7d"/>
+<path d="M196.6,147.4 L200.4,154.4 L192.8,154.4 Z" fill="#3e5f7d"/>
+<path d="M233.7,145.8 L237.5,152.8 L229.9,152.8 Z" fill="#3e5f7d"/>
+<path d="M270.9,144.3 L274.7,151.3 L267.1,151.3 Z" fill="#3e5f7d"/>
+<path d="M308.0,144.0 L311.8,151.0 L304.2,151.0 Z" fill="#3e5f7d"/>
+<polyline points="48.0,155.5 85.1,165.5 122.3,171.4 159.4,175.3 196.6,176.9 233.7,177.1 270.9,177.2 308.0,178.9" fill="none" stroke="#8a8a8a" stroke-width="1.4"/>
+<path d="M48.0,151.5 L52.0,155.5 L48.0,159.5 L44.0,155.5 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<path d="M85.1,161.5 L89.1,165.5 L85.1,169.5 L81.1,165.5 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<path d="M122.3,167.4 L126.3,171.4 L122.3,175.4 L118.3,171.4 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<path d="M159.4,171.3 L163.4,175.3 L159.4,179.3 L155.4,175.3 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<path d="M196.6,172.9 L200.6,176.9 L196.6,180.9 L192.6,176.9 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<path d="M233.7,173.1 L237.7,177.1 L233.7,181.1 L229.7,177.1 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<path d="M270.9,173.2 L274.9,177.2 L270.9,181.2 L266.9,177.2 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<path d="M308.0,174.9 L312.0,178.9 L308.0,182.9 L304.0,178.9 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<polyline points="48.0,48.0 85.1,59.1 122.3,65.4 159.4,69.1 196.6,69.2 233.7,69.0 270.9,72.2 308.0,72.8" fill="none" stroke="#b5852b" stroke-width="1.4"/>
+<path d="M44.8,44.8 L51.2,51.2 M44.8,51.2 L51.2,44.8" stroke="#b5852b" stroke-width="1.5"/>
+<path d="M81.9,55.9 L88.3,62.3 M81.9,62.3 L88.3,55.9" stroke="#b5852b" stroke-width="1.5"/>
+<path d="M119.1,62.2 L125.5,68.6 M119.1,68.6 L125.5,62.2" stroke="#b5852b" stroke-width="1.5"/>
+<path d="M156.2,65.9 L162.6,72.3 M156.2,72.3 L162.6,65.9" stroke="#b5852b" stroke-width="1.5"/>
+<path d="M193.4,66.0 L199.8,72.4 M193.4,72.4 L199.8,66.0" stroke="#b5852b" stroke-width="1.5"/>
+<path d="M230.5,65.8 L236.9,72.2 M230.5,72.2 L236.9,65.8" stroke="#b5852b" stroke-width="1.5"/>
+<path d="M267.7,69.0 L274.1,75.4 M267.7,75.4 L274.1,69.0" stroke="#b5852b" stroke-width="1.5"/>
+<path d="M304.8,69.6 L311.2,76.0 M304.8,76.0 L311.2,69.6" stroke="#b5852b" stroke-width="1.5"/>
+<line x1="318" y1="20" x2="336" y2="20" stroke="#1b1b1b" stroke-width="1.4"/>
+<circle cx="327.0" cy="20.0" r="3.2" fill="#1b1b1b"/>
+<text x="342" y="24">P</text>
+<line x1="318" y1="35" x2="336" y2="35" stroke="#9a3324" stroke-width="1.4"/>
+<rect x="323.8" y="31.8" width="6.4" height="6.4" fill="white" stroke="#9a3324" stroke-width="1.3"/>
+<text x="342" y="39">έλξη</text>
+<line x1="318" y1="50" x2="336" y2="50" stroke="#3e5f7d" stroke-width="1.4"/>
+<path d="M327.0,46.2 L330.8,53.2 L323.2,53.2 Z" fill="#3e5f7d"/>
+<text x="342" y="54">δέντρο</text>
+<line x1="318" y1="65" x2="336" y2="65" stroke="#8a8a8a" stroke-width="1.4"/>
+<path d="M327.0,61.0 L331.0,65.0 L327.0,69.0 L323.0,65.0 Z" fill="white" stroke="#8a8a8a" stroke-width="1.3"/>
+<text x="342" y="69">κέντρα</text>
+<line x1="318" y1="80" x2="336" y2="80" stroke="#b5852b" stroke-width="1.4"/>
+<path d="M323.8,76.8 L330.2,83.2 M323.8,83.2 L330.2,76.8" stroke="#b5852b" stroke-width="1.5"/>
+<text x="342" y="84">διάσχιση</text>
 </svg>
