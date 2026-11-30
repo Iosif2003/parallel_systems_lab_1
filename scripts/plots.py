@@ -41,9 +41,9 @@ def last(rows, **key):
     return hit[-1] if hit else None
 
 
-def chart(series, title, xlabel, ylabel, logy=False, w=460, h=300, ideal=None):
+def chart(series, title, xlabel, ylabel, logy=False, w=460, h=300, ideal=None, mr=120, xfmt=None):
     """series: λίστα από (όνομα, χρώμα, [(x, y), ...]). Επιστρέφει κείμενο SVG."""
-    ml, mr, mt, mb = 56, 120, 30, 42
+    ml, mt, mb = 56, 30, 42
     pts = [p for _, _, s in series for p in s if p[1] > 0 or not logy]
     if not pts:
         return None
@@ -74,8 +74,12 @@ def chart(series, title, xlabel, ylabel, logy=False, w=460, h=300, ideal=None):
         y = fy(v)
         s.append(f'<line x1="{ml}" y1="{y:.1f}" x2="{w - mr}" y2="{y:.1f}" stroke="#e5e5e5"/>')
         s.append(f'<text x="{ml - 6}" y="{y + 4:.1f}" text-anchor="end">{ylab(v)}</text>')
-    for x in sorted(set(xs)):
-        s.append(f'<text x="{fx(x):.1f}" y="{h - mb + 15}" text-anchor="middle">{x:g}</text>')
+    prev = -1e9
+    for x in sorted(set(xs)):               # ετικέτες άξονα x, χωρίς να πέφτουν η μία πάνω στην άλλη
+        if fx(x) - prev < 34:
+            continue
+        prev = fx(x)
+        s.append(f'<text x="{fx(x):.1f}" y="{h - mb + 15}" text-anchor="middle">{xfmt(x) if xfmt else f"{x:g}"}</text>')
     s.append(f'<line x1="{ml}" y1="{h - mb}" x2="{w - mr}" y2="{h - mb}" stroke="#333"/>')
     s.append(f'<line x1="{ml}" y1="{mt}" x2="{ml}" y2="{h - mb}" stroke="#333"/>')
     s.append(f'<text x="{(ml + w - mr) / 2}" y="{h - 8}" text-anchor="middle">{xlabel}</text>')
@@ -84,7 +88,10 @@ def chart(series, title, xlabel, ylabel, logy=False, w=460, h=300, ideal=None):
     if ideal:
         s.append(f'<line x1="{fx(x0):.1f}" y1="{fy(ideal(x0)):.1f}" x2="{fx(x1):.1f}" '
                  f'y2="{fy(ideal(x1)):.1f}" stroke="#999" stroke-dasharray="4 3"/>')
-        s.append(f'<text x="{w - mr + 6}" y="{fy(ideal(x1)) + 4:.1f}" fill="#777">ideal</text>')
+        ly = mt + 14 + 16 * len(series)     # το «ideal» μπαίνει στο υπόμνημα, κάτω από τις σειρές
+        s.append(f'<line x1="{w - mr + 8}" y1="{ly - 4}" x2="{w - mr + 26}" y2="{ly - 4}" '
+                 f'stroke="#999" stroke-dasharray="4 3"/>')
+        s.append(f'<text x="{w - mr + 30}" y="{ly}" fill="#777">ideal (= p)</text>')
     for k, (name, color, pts_) in enumerate(series):
         pts_ = [p for p in pts_ if p[1] > 0 or not logy]
         if not pts_:
@@ -151,6 +158,28 @@ def main():
         series.append((SHORT[g], COLORS[g], pts))
     save('depth.svg', chart(series, 'Barnes-Hut time (tree + cm + walk) vs depth L', 'depth L (leaves 2^L x 2^L)',
                             'seconds (log)', logy=True))
+
+    # (6) πάνω από ποιο m κερδίζει το Barnes-Hut (σημεία του k49), σειριακή και OpenMP
+    path = os.path.join(RES, 'crossover.csv')
+    if os.path.exists(path):
+        with open(path) as f:
+            C = list(csv.DictReader(f))
+        series = []
+        for v, lab in [('seq', '1 thread'), ('omp', 'OpenMP')]:
+            rows = [r for r in C if r['version'] == v]
+            if not rows:
+                continue
+            p = rows[0]['threads']
+            name = lab if v == 'seq' else f'{lab}, p={p}'
+            series.append((f'direct, {name}', '#c0392b' if v == 'seq' else '#e8a09a',
+                           [(int(r['m']), float(r['t_direct'])) for r in rows]))
+            series.append((f'BH, {name}', '#2b9a66' if v == 'seq' else '#8fd3b3',
+                           [(int(r['m']), float(r['t_bh'])) for r in rows]))
+        # άξονας x λογαριθμικός: τα m διπλασιάζονται, οπότε τα δείχνουμε ως log2(m)
+        series = [(n_, c_, [(math.log2(x), y) for x, y in pts]) for n_, c_, pts in series]
+        save('crossover.svg', chart(series, 'k49 points: Barnes-Hut vs direct repulsion',
+                                    'm = number of points (log scale)', 'seconds (log)', logy=True, w=600, mr=170,
+                                    xfmt=lambda x: f'{round(2 ** x)}'))
 
     # (5) απευθείας άπωση στον k49 ως προς p, μαζί με το Barnes-Hut
     R = read('direct.csv')

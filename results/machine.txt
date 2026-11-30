@@ -1,0 +1,12 @@
+date:      Mon Nov 30 16:21:32 EET 2026
+cpu:       Apple M3
+cores:     4 performance + 4 efficiency, 8 hardware threads
+memory:    16 GB
+os:        macOS 27.0 (Darwin arm64)
+power:     Now drawing from 'Battery Power'
+compiler:  Apple clang version 17.0.0 (clang-1700.4.4.1)
+opencilk:  clang version 19.1.7 (https://github.com/OpenCilk/opencilk-project cd8ccfc1fd8293654dde7bf26657f08f89c7e54b)
+flags:     -O2 -Wall (omp: -fopenmp + libomp, pthreads: -pthread, cilk: -fopencilk)
+reps:      7 per phase, median
+sessions:  k49 + Amazon measured Mon Nov 30 01:58 EET; DBLP measured Mon Nov 30 16:21 EET
+           (same machine, battery, Low Power Mode off; nothing else heavy running)

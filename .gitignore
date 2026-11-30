@@ -4,3 +4,4 @@ test_small
 tsne
 tsne_*
 *.dSYM
+crossover_*

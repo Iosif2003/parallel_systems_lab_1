@@ -82,7 +82,8 @@ static void bh_body(void *v, int64_t a, int64_t b) {
    * διαδοχικά σημεία είναι γείτονες στο επίπεδο, κάνουν σχεδόν την ίδια διαδρομή,
    * και βρίσκουν τα ίδια κελιά ήδη στην cache. */
   for (int64_t s = a; s < b; s++) {
-    walk_t w = { T, c->theta * c->theta, T->perm[s], T->Ys[2 * s], T->Ys[2 * s + 1], 0, 0, 0, 0 };
+    walk_t w = { .T = T, .th2 = c->theta * c->theta,
+                 .i = T->perm[s], .x = T->Ys[2 * s], .y = T->Ys[2 * s + 1] };  /* τα υπόλοιπα = 0 */
     walk(&w, 0, 0, 0);
     c->Frep[2 * w.i] = w.fx;       /* γράφουμε στη θέση του σημείου i, όχι του s */
     c->Frep[2 * w.i + 1] = w.fy;

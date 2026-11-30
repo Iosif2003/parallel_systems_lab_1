@@ -8,6 +8,7 @@
 #   results/timings.csv  όλες οι εκδοχές x νήματα 1..PMAX x γράφοι, χρόνος κάθε φάσης
 #   results/depth.csv    ο ίδιος γράφος με βάθος quadtree L = 5..10 (για να διαλέξουμε L)
 #   results/direct.csv   άπωση απευθείας O(n^2) στον k49, με 1..PMAX νήματα (μόνο αν τρέχει ο k49)
+#   results/crossover.csv Barnes-Hut vs απευθείας για m = 100 .. n σημεία του k49 (σειριακή + OpenMP)
 #   results/machine.txt  τι μηχάνημα, ποιος compiler, ποιες σημαίες
 # Μεταβλητές: REPS (επαναλήψεις ανά φάση, 7), PMAX (μέγιστα νήματα: όσοι πυρήνες)
 set -euo pipefail
@@ -63,6 +64,19 @@ OUT=results/depth.csv
 for g in $GRAPHS; do
   for L in 5 6 7 8 9 10; do run omp "$g" "$PMAX" -L $L | tee -a $OUT; done
 done
+
+# --- πάνω από ποιο n κερδίζει το Barnes-Hut την απευθείας (σημεία του k49) ---
+if [[ " $GRAPHS " == *" k49_norm_10NN "* ]]; then
+  MATIO="$(pkg-config --cflags --libs matio)"
+  SRC="src/crossover.c starter/data.c src/quadtree.c src/bh.c src/rep_direct.c"
+  clang -O2 -Wall -o crossover_seq $SRC src/par_seq.c $MATIO -lm 2>/dev/null
+  if [ "$(uname -s)" = Darwin ]; then OMPF="-Xpreprocessor -fopenmp -I$(brew --prefix libomp)/include -L$(brew --prefix libomp)/lib -lomp"; else OMPF=-fopenmp; fi
+  clang -O2 -Wall -o crossover_omp $SRC src/par_omp.c $OMPF $MATIO -lm 2>/dev/null
+  OUT=results/crossover.csv
+  [ -f $OUT ] || echo "tag,version,threads,m,L,t_bh,t_direct" > $OUT
+  ./crossover_seq data/k49_norm_10NN -r 5 | tee -a $OUT
+  ./crossover_omp data/k49_norm_10NN -p "$PMAX" -r 5 | tee -a $OUT
+fi
 
 # --- άπωση απευθείας στον k49 (η εκφώνηση τη ζητάει παράλληλη) ---
 if [[ " $GRAPHS " == *" k49_norm_10NN "* ]]; then

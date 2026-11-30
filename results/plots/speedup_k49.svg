@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="300" viewBox="0 0 460 300" font-family="Helvetica, Arial, sans-serif" font-size="11">
+<rect width="460" height="300" fill="white"/>
+<text x="56" y="18" font-size="12" font-weight="bold">k49: speedup of the gradient (vs sequential)</text>
+<line x1="56" y1="258.0" x2="340" y2="258.0" stroke="#e5e5e5"/>
+<text x="50" y="262.0" text-anchor="end">0</text>
+<line x1="56" y1="205.2" x2="340" y2="205.2" stroke="#e5e5e5"/>
+<text x="50" y="209.2" text-anchor="end">2</text>
+<line x1="56" y1="152.4" x2="340" y2="152.4" stroke="#e5e5e5"/>
+<text x="50" y="156.4" text-anchor="end">4</text>
+<line x1="56" y1="99.7" x2="340" y2="99.7" stroke="#e5e5e5"/>
+<text x="50" y="103.7" text-anchor="end">6</text>
+<line x1="56" y1="46.9" x2="340" y2="46.9" stroke="#e5e5e5"/>
+<text x="50" y="50.9" text-anchor="end">8</text>
+<text x="56.0" y="273" text-anchor="middle">1</text>
+<text x="96.6" y="273" text-anchor="middle">2</text>
+<text x="137.1" y="273" text-anchor="middle">3</text>
+<text x="177.7" y="273" text-anchor="middle">4</text>
+<text x="218.3" y="273" text-anchor="middle">5</text>
+<text x="258.9" y="273" text-anchor="middle">6</text>
+<text x="299.4" y="273" text-anchor="middle">7</text>
+<text x="340.0" y="273" text-anchor="middle">8</text>
+<line x1="56" y1="258" x2="340" y2="258" stroke="#333"/>
+<line x1="56" y1="30" x2="56" y2="258" stroke="#333"/>
+<text x="198.0" y="292" text-anchor="middle">threads p</text>
+<text x="14" y="144.0" text-anchor="middle" transform="rotate(-90 14 144.0)">speedup</text>
+<line x1="56.0" y1="231.6" x2="340.0" y2="46.9" stroke="#999" stroke-dasharray="4 3"/>
+<line x1="348" y1="88" x2="366" y2="88" stroke="#999" stroke-dasharray="4 3"/>
+<text x="370" y="92" fill="#777">ideal (= p)</text>
+<polyline points="56.0,231.5 96.6,206.9 137.1,184.1 177.7,161.4 218.3,151.1 258.9,143.4 299.4,137.4 340.0,125.2" fill="none" stroke="#2a6fdb" stroke-width="2"/>
+<circle cx="56.0" cy="231.5" r="2.6" fill="#2a6fdb"/>
+<circle cx="96.6" cy="206.9" r="2.6" fill="#2a6fdb"/>
+<circle cx="137.1" cy="184.1" r="2.6" fill="#2a6fdb"/>
+<circle cx="177.7" cy="161.4" r="2.6" fill="#2a6fdb"/>
+<circle cx="218.3" cy="151.1" r="2.6" fill="#2a6fdb"/>
+<circle cx="258.9" cy="143.4" r="2.6" fill="#2a6fdb"/>
+<circle cx="299.4" cy="137.4" r="2.6" fill="#2a6fdb"/>
+<circle cx="340.0" cy="125.2" r="2.6" fill="#2a6fdb"/>
+<line x1="348" y1="40" x2="366" y2="40" stroke="#2a6fdb" stroke-width="2"/>
+<text x="370" y="44">omp</text>
+<polyline points="56.0,231.8 96.6,206.8 137.1,184.1 177.7,161.0 218.3,150.8 258.9,142.5 299.4,134.0 340.0,127.9" fill="none" stroke="#d9822b" stroke-width="2"/>
+<circle cx="56.0" cy="231.8" r="2.6" fill="#d9822b"/>
+<circle cx="96.6" cy="206.8" r="2.6" fill="#d9822b"/>
+<circle cx="137.1" cy="184.1" r="2.6" fill="#d9822b"/>
+<circle cx="177.7" cy="161.0" r="2.6" fill="#d9822b"/>
+<circle cx="218.3" cy="150.8" r="2.6" fill="#d9822b"/>
+<circle cx="258.9" cy="142.5" r="2.6" fill="#d9822b"/>
+<circle cx="299.4" cy="134.0" r="2.6" fill="#d9822b"/>
+<circle cx="340.0" cy="127.9" r="2.6" fill="#d9822b"/>
+<line x1="348" y1="56" x2="366" y2="56" stroke="#d9822b" stroke-width="2"/>
+<text x="370" y="60">pthreads</text>
+<polyline points="56.0,232.1 96.6,207.1 137.1,185.4 177.7,162.2 218.3,154.5 258.9,146.2 299.4,140.3 340.0,135.1" fill="none" stroke="#2b9a66" stroke-width="2"/>
+<circle cx="56.0" cy="232.1" r="2.6" fill="#2b9a66"/>
+<circle cx="96.6" cy="207.1" r="2.6" fill="#2b9a66"/>
+<circle cx="137.1" cy="185.4" r="2.6" fill="#2b9a66"/>
+<circle cx="177.7" cy="162.2" r="2.6" fill="#2b9a66"/>
+<circle cx="218.3" cy="154.5" r="2.6" fill="#2b9a66"/>
+<circle cx="258.9" cy="146.2" r="2.6" fill="#2b9a66"/>
+<circle cx="299.4" cy="140.3" r="2.6" fill="#2b9a66"/>
+<circle cx="340.0" cy="135.1" r="2.6" fill="#2b9a66"/>
+<line x1="348" y1="72" x2="366" y2="72" stroke="#2b9a66" stroke-width="2"/>
+<text x="370" y="76">cilk</text>
+</svg>
