@@ -5,3 +5,4 @@ tsne
 tsne_*
 *.dSYM
 crossover_*
+.DS_Store
