@@ -11,3 +11,13 @@ for f in report slides; do
   echo "wrote report/$f.pdf"
 done
 rm -rf "$PROFILE"
+
+# Ένα αρχείο για την υποβολή: πρώτα η αναφορά (4 σελίδες A4), μετά οι διαφάνειες (5 σελίδες 16:9).
+python3 - <<'PY'
+from pypdf import PdfWriter
+w = PdfWriter()
+for f in ["report.pdf", "slides.pdf"]:
+    w.append(f)
+w.write("submission.pdf")
+PY
+echo "wrote report/submission.pdf"
